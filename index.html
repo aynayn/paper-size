@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paper Size Info App</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
+        }
+
+        /* Custom styling for the dropdown to ensure a consistent look across themes */
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd' /%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+
+        /* Ensure the dropdown icon has the correct color in dark mode */
+        body.dark select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='white'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd' /%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<!-- The body class manages the overall theme state. -->
+<body class="min-h-screen bg-white text-gray-800 dark:bg-zinc-950 dark:text-zinc-100 flex flex-col transition-colors duration-300 ease-in-out">
+
+    <main class="flex-grow flex flex-col w-full max-w-3xl px-2 py-2 mx-auto">
+        <div class="relative bg-gray-100 dark:bg-zinc-900 p-4 rounded-xl shadow-md flex-grow flex flex-col overflow-hidden transition-colors duration-300 ease-in-out">
+            <!-- Dark mode toggle button -->
+            <button id="theme-toggle" class="absolute top-4 right-4 p-2 rounded-full bg-gray-200 dark:bg-zinc-800 text-gray-700 dark:text-zinc-200 hover:bg-gray-300 dark:hover:bg-zinc-700 transition-colors duration-300 ease-in-out">
+                <!-- Sun Icon (visible in light mode) -->
+                <svg id="sun-icon" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <!-- Moon Icon (visible in dark mode) -->
+                <svg id="moon-icon" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
+            
+            <!-- A temporary message box to confirm theme changes -->
+            <div id="theme-message" class="absolute top-4 left-1/2 -translate-x-1/2 opacity-0 p-2 text-sm font-medium rounded-lg shadow-md bg-gray-800 text-white dark:bg-zinc-200 dark:text-gray-900 transition-opacity duration-300 pointer-events-none">
+                Theme switched!
+            </div>
+
+            <h1 class="text-3xl font-extrabold mb-1 text-gray-800 dark:text-zinc-200">World Paper Size Information</h1>
+            <p class="text-sm text-gray-600 dark:text-zinc-400 mb-2">Select a paper size and set a custom DPI value to view its dimensions.</p>
+
+            <!-- Paper size selector dropdown with categories -->
+            <div class="mb-2">
+                <select
+                    id="size-selector"
+                    class="w-full p-3 text-base bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-100 border border-gray-300 dark:border-zinc-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-500 dark:focus:ring-zinc-600 focus:border-gray-500 dark:focus:border-zinc-600 transition duration-200 ease-in-out cursor-pointer"
+                >
+                    <!-- Options will be populated by JavaScript -->
+                </select>
+            </div>
+
+            <!-- Custom DPI input -->
+            <div class="mb-2">
+                <label for="dpi-input" class="block text-left text-xs font-medium text-gray-700 dark:text-zinc-300 mb-1">
+                    Custom DPI (Dots Per Inch)
+                </label>
+                <input
+                    id="dpi-input"
+                    type="number"
+                    value="300"
+                    min="1"
+                    placeholder="e.g., 300"
+                    class="w-full p-3 text-base bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-100 border border-gray-300 dark:border-zinc-700 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-500 dark:focus:ring-zinc-600 focus:border-gray-500 dark:focus:border-zinc-600 transition duration-200 ease-in-out"
+                />
+            </div>
+
+            <!-- Display area for paper size details. All content here will inherit theme colors. -->
+            <div id="results-container" class="p-3 bg-gray-100 dark:bg-zinc-800 rounded-lg shadow-inner border border-gray-300 dark:border-zinc-700 text-left flex-grow overflow-y-auto transition-colors duration-300 ease-in-out">
+                <!-- Content will be generated by JavaScript -->
+            </div>
+        </div>
+    </main>
+
+    <!-- The footer is positioned at the bottom of the flex column, ensuring it is always visible -->
+    <footer class="py-2 text-center text-gray-500 dark:text-zinc-400 text-xs">
+        <p>Created with HTML, CSS, and JavaScript.</p>
+        <p class="mt-1">Pixel dimensions are calculated based on the DPI value you provide.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // Icons as SVG strings for direct embedding
+            const icons = {
+                Ruler: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500 dark:text-zinc-500"><path d="M21 6H3"/><path d="M15 12H9"/><path d="M17 18H7"/></svg>`,
+                Scale: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500 dark:text-zinc-500"><path d="M16 16v-3l4 3l-4 3v-3"/><path d="M21 16H3"/><path d="M3 13v3l-4-3l4-3v3"/><path d="M8 13h8"/></svg>`,
+                Text: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500 dark:text-zinc-500"><path d="M21 6H3"/><path d="M15 12H9"/><path d="M17 18H7"/></svg>`,
+            };
+
+            // Comprehensive paper size data structure, updated with more sizes from the user's reference.
+            const paperSizeCategories = [
+                {
+                    category: 'ISO A Series',
+                    sizes: [
+                        { name: '4A0', width: 1682, height: 2378, description: 'Double the size of 2A0.' },
+                        { name: '2A0', width: 1189, height: 1682, description: 'Double the size of A0.' },
+                        { name: 'A0', width: 841, height: 1189, description: 'Standard international paper size.' },
+                        { name: 'A1', width: 594, height: 841, description: 'Standard international paper size.' },
+                        { name: 'A2', width: 420, height: 594, description: 'Standard international paper size.' },
+                        { name: 'A3', width: 297, height: 420, description: 'Standard international paper size.' },
+                        { name: 'A4', width: 210, height: 297, description: 'The most common international paper size.' },
+                        { name: 'A5', width: 148, height: 210, description: 'Standard international paper size.' },
+                        { name: 'A6', width: 105, height: 148, description: 'Standard international paper size.' },
+                        { name: 'A7', width: 74, height: 105, description: 'Standard international paper size.' },
+                        { name: 'A8', width: 52, height: 74, description: 'Standard international paper size.' },
+                        { name: 'A9', width: 37, height: 52, description: 'Standard international paper size.' },
+                        { name: 'A10', width: 26, height: 37, description: 'Standard international paper size.' },
+                    ],
+                },
+                {
+                    category: 'ISO B Series',
+                    sizes: [
+                        { name: 'B0', width: 1000, height: 1414, description: 'Standard international paper size.' },
+                        { name: 'B1', width: 707, height: 1000, description: 'Standard international paper size.' },
+                        { name: 'B2', width: 500, height: 707, description: 'Standard international paper size.' },
+                        { name: 'B3', width: 353, height: 500, description: 'Standard international paper size.' },
+                        { name: 'B4', width: 250, height: 353, description: 'Standard international paper size.' },
+                        { name: 'B5', width: 176, height: 250, description: 'Standard international paper size.' },
+                        { name: 'B6', width: 125, height: 176, description: 'Standard international paper size.' },
+                        { name: 'B7', width: 88, height: 125, description: 'Standard international paper size.' },
+                        { name: 'B8', width: 62, height: 88, description: 'Standard international paper size.' },
+                    ],
+                },
+                {
+                    category: 'ISO C Series (Envelopes)',
+                    sizes: [
+                        { name: 'C0', width: 917, height: 1297, description: 'Envelope for A0 paper.' },
+                        { name: 'C1', width: 648, height: 917, description: 'Envelope for A1 paper.' },
+                        { name: 'C2', width: 458, height: 648, description: 'Envelope for A2 paper.' },
+                        { name: 'C3', width: 324, height: 458, description: 'Envelope for A3 paper.' },
+                        { name: 'C4', width: 229, height: 324, description: 'Envelope for A4 paper.' },
+                        { name: 'C5', width: 162, height: 229, description: 'Envelope for A5 paper.' },
+                        { name: 'C6', width: 114, height: 162, description: 'Envelope for A6 paper.' },
+                        { name: 'DL', width: 110, height: 220, description: 'Standard envelope size for a folded A4 sheet.' },
+                    ],
+                },
+                {
+                    category: 'US Standard',
+                    sizes: [
+                        { name: 'Letter', width: 215.9, height: 279.4, description: 'Common paper size in North America.' },
+                        { name: 'Legal', width: 215.9, height: 355.6, description: 'Common paper size for legal documents.' },
+                        { name: 'Tabloid', width: 279.4, height: 431.8, description: 'Also known as Ledger, often used for newspapers.' },
+                        { name: 'ANSI A', width: 216, height: 279, description: 'ANSI standard, equivalent to Letter.' },
+                        { name: 'ANSI B', width: 279, height: 432, description: 'ANSI standard, equivalent to Tabloid/Ledger.' },
+                        { name: 'ANSI C', width: 432, height: 559, description: 'ANSI standard.' },
+                        { name: 'ANSI D', width: 559, height: 864, description: 'ANSI standard.' },
+                        { name: 'ANSI E', width: 864, height: 1118, description: 'ANSI standard.' },
+                    ],
+                },
+                {
+                    category: 'North American Arch Series',
+                    sizes: [
+                        { name: 'Arch A', width: 228.6, height: 304.8, description: 'Architectural series paper size.' },
+                        { name: 'Arch B', width: 304.8, height: 457.2, description: 'Architectural series paper size.' },
+                        { name: 'Arch C', width: 457.2, height: 609.6, description: 'Architectural series paper size.' },
+                        { name: 'Arch D', width: 609.6, height: 914.4, description: 'Architectural series paper size.' },
+                        { name: 'Arch E', width: 914.4, height: 1219.2, description: 'Architectural series paper size.' },
+                    ],
+                },
+                {
+                    category: 'Publishing & Media',
+                    sizes: [
+                        { name: 'Modern Age Comic', width: 171, height: 260, description: 'Standard size for modern American comic books.' },
+                        { name: 'Manga (Tankōbon)', width: 128, height: 182, description: 'Common size for Japanese manga volumes (B6).' },
+                        { name: 'Pocket Book', width: 110, height: 178, description: 'Common size for mass-market paperbacks.' },
+                        { name: 'Newspaper (Broadsheet)', width: 381, height: 559, description: 'Common US newspaper size.' },
+                        { name: 'Newspaper (Berliner)', width: 315, height: 470, description: 'European newspaper size.' },
+                    ],
+                },
+                {
+                    category: 'Photographic Prints',
+                    sizes: [
+                        { name: '4R', width: 102, height: 152, description: 'Common 4x6 inch photographic print.' },
+                        { name: '5R', width: 127, height: 178, description: 'Common 5x7 inch photographic print.' },
+                        { name: 'A4 Photo', width: 210, height: 297, description: 'Common A4 size photo paper.' },
+                    ],
+                },
+            ];
+
+            const allPaperSizes = paperSizeCategories.flatMap(cat => cat.sizes);
+
+            // Helper functions for unit conversions
+            const mmToCm = (mm) => (mm / 10).toFixed(2);
+            const mmToInch = (mm) => (mm / 25.4).toFixed(2);
+            const mmToPx = (mm, dpi) => ((mm / 25.4) * dpi).toFixed(0);
+
+            // Helper function to create a list item HTML string
+            const createDimensionListItem = (title, value, unit, iconSvg) => {
+                return `
+                    <li class="flex items-center p-2 bg-gray-100 dark:bg-zinc-800 rounded-lg shadow-sm border border-gray-300 dark:border-zinc-700 transition-colors duration-300 ease-in-out">
+                        ${iconSvg}
+                        <div class="flex-grow ml-3">
+                            <div class="text-sm font-bold text-gray-800 dark:text-zinc-200">${value}</div>
+                            <div class="text-xs font-medium text-gray-600 dark:text-zinc-400">${title} (${unit})</div>
+                        </div>
+                    </li>
+                `;
+            };
+
+            // Get DOM elements
+            const sizeSelector = document.getElementById('size-selector');
+            const dpiInput = document.getElementById('dpi-input');
+            const resultsContainer = document.getElementById('results-container');
+            const themeToggle = document.getElementById('theme-toggle');
+            const body = document.body;
+            const sunIcon = document.getElementById('sun-icon');
+            const moonIcon = document.getElementById('moon-icon');
+            const themeMessage = document.getElementById('theme-message');
+
+            // Function to display a temporary message
+            const showMessage = (text) => {
+                themeMessage.textContent = text;
+                themeMessage.classList.add('opacity-100');
+                setTimeout(() => {
+                    themeMessage.classList.remove('opacity-100');
+                }, 2000);
+            };
+
+            // Initial theme setup: prefer saved theme, otherwise default to light
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                // If the saved theme is dark, apply the dark class
+                body.classList.add('dark');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            } else {
+                // If no theme is saved or it's 'light', ensure the dark class is removed
+                body.classList.remove('dark');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            }
+
+            themeToggle.addEventListener('click', () => {
+                body.classList.toggle('dark');
+                if (body.classList.contains('dark')) {
+                    localStorage.setItem('theme', 'dark');
+                    sunIcon.classList.add('hidden');
+                    moonIcon.classList.remove('hidden');
+                    showMessage('Dark Mode Enabled');
+                } else {
+                    localStorage.setItem('theme', 'light');
+                    sunIcon.classList.remove('hidden');
+                    moonIcon.classList.add('hidden');
+                    showMessage('Light Mode Enabled');
+                }
+            });
+
+
+            // Populate the dropdown with options
+            function populateSizeSelector() {
+                let optionsHtml = '';
+                paperSizeCategories.forEach(category => {
+                    optionsHtml += `<optgroup label="${category.category}" class="bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-zinc-200">`;
+                    category.sizes.forEach(size => {
+                        optionsHtml += `<option value="${size.name}" ${size.name === 'A4' ? 'selected' : ''} class="bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-zinc-200">
+                            ${size.name} (${size.width} x ${size.height} mm)
+                        </option>`;
+                    });
+                    optionsHtml += `</optgroup>`;
+                });
+                sizeSelector.innerHTML = optionsHtml;
+            }
+
+            // Function to render the details
+            function renderDetails() {
+                const selectedSizeName = sizeSelector.value;
+                const selectedSize = allPaperSizes.find(s => s.name === selectedSizeName);
+                const customDpi = parseInt(dpiInput.value) || 0;
+
+                if (!selectedSize) {
+                    resultsContainer.innerHTML = '';
+                    return;
+                }
+
+                // Generate HTML for each dimension
+                const mmItem = createDimensionListItem(
+                    "Millimeters",
+                    `${selectedSize.width} x ${selectedSize.height}`,
+                    "mm",
+                    icons.Ruler
+                );
+                const cmItem = createDimensionListItem(
+                    "Centimeters",
+                    `${mmToCm(selectedSize.width)} x ${mmToCm(selectedSize.height)}`,
+                    "cm",
+                    icons.Ruler
+                );
+                const inchItem = createDimensionListItem(
+                    "Inches",
+                    `${mmToInch(selectedSize.width)} x ${mmToInch(selectedSize.height)}`,
+                    "in",
+                    icons.Scale
+                );
+                const pixelItem = createDimensionListItem(
+                    `Pixels (${customDpi} DPI)`,
+                    `${mmToPx(selectedSize.width, customDpi)} x ${mmToPx(selectedSize.height, customDpi)}`,
+                    "px",
+                    icons.Text
+                );
+
+                // Combine into the final HTML string
+                resultsContainer.innerHTML = `
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-zinc-200 mb-1 text-center">${selectedSize.name}</h2>
+                    <p class="text-xs text-gray-600 dark:text-zinc-400 italic mb-2 text-center">${selectedSize.description}</p>
+                    <ul class="space-y-2">
+                        ${mmItem}
+                        ${cmItem}
+                        ${inchItem}
+                        ${pixelItem}
+                    </ul>
+                `;
+            }
+
+            // Initial setup and event listeners
+            populateSizeSelector();
+            renderDetails();
+
+            sizeSelector.addEventListener('change', renderDetails);
+            dpiInput.addEventListener('input', (event) => {
+                const value = event.target.value;
+                if (value === '' || (!isNaN(value) && parseInt(value) > 0)) {
+                    renderDetails();
+                } else {
+                    // Reset to a valid value if invalid input is entered
+                    dpiInput.value = 300;
+                    renderDetails();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
